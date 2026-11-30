@@ -1,0 +1,68 @@
+[
+  {
+    "id": "c1",
+    "username": "anna.k",
+    "nickname": "Анна",
+    "avatarUrl": "https://picsum.photos/seed/c1/120",
+    "text": "Этот неон просто космос 🌌",
+    "likes": 342,
+    "createdAt": 1732400100,
+    "replyCount": 4,
+    "liked": false
+  },
+  {
+    "id": "c2",
+    "username": "pixel.petr",
+    "nickname": "Пётр",
+    "avatarUrl": "https://picsum.photos/seed/c2/120",
+    "text": "Material You в ленте выглядит неожиданно хорошо",
+    "likes": 128,
+    "createdAt": 1732400000,
+    "replyCount": 1,
+    "liked": false
+  },
+  {
+    "id": "c3",
+    "username": "lena.motion",
+    "nickname": "Лена",
+    "avatarUrl": "https://picsum.photos/seed/c3/120",
+    "text": "Таймкоды работают, перемотка плавная. 0:04 действительно лучший кадр",
+    "likes": 96,
+    "createdAt": 1732399900,
+    "replyCount": 0,
+    "liked": false
+  },
+  {
+    "id": "c4",
+    "username": "dev.ars",
+    "nickname": "Арсений",
+    "avatarUrl": "https://picsum.photos/seed/c4/120",
+    "text": "Плагины .bip — это то, чего не хватало",
+    "likes": 74,
+    "createdAt": 1732399800,
+    "replyCount": 2,
+    "liked": false
+  },
+  {
+    "id": "c5",
+    "username": "maria.d",
+    "nickname": "Мария",
+    "avatarUrl": "https://picsum.photos/seed/c5/120",
+    "text": "Скачала без водяного знака, звук отдельно — удобно",
+    "likes": 51,
+    "createdAt": 1732399700,
+    "replyCount": 0,
+    "liked": false
+  },
+  {
+    "id": "c6",
+    "username": "ghost.user",
+    "nickname": "Гость",
+    "avatarUrl": "https://picsum.photos/seed/c6/120",
+    "text": "Ghost Mode включён, и это главное",
+    "likes": 39,
+    "createdAt": 1732399600,
+    "replyCount": 0,
+    "liked": false
+  }
+]

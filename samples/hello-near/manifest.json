@@ -1,0 +1,28 @@
+{
+  "id": "hello.near",
+  "name": "Hello Near",
+  "version": "1.1.0",
+  "author": "NearTok",
+  "description": "Пример .bip-плагина: хэштег к роликам, своя палитра Material 3, пункт меню видео и настройка.",
+  "permissions": ["feed", "ui"],
+  "entry_point": "main.js",
+  "min_app_version": "1.0.0",
+  "type": "js",
+  "hooks": ["feed_item", "startup", "video_menu", "settings_entry", "color_scheme"],
+  "menu": [
+    {
+      "id": "hello.near.about",
+      "title": "Hello Near",
+      "icon": "extension",
+      "hook": "video_menu"
+    }
+  ],
+  "settings": [
+    {
+      "id": "hello.near.ping",
+      "title": "Проверка плагина",
+      "icon": "tune",
+      "hook": "settings_entry"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "Neon Garden",
+  "colors": {
+    "primary": "#7B04DC",
+    "onPrimary": "#FFFFFF",
+    "secondary": "#00C853",
+    "tertiary": "#00BFA5",
+    "background": "#0B0714",
+    "surface": "#120A1F",
+    "surfaceVariant": "#2B2831",
+    "error": "#FF5252"
+  }
+}

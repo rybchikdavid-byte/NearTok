@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NearTok</string>
+    <string name="nav_feed">Лента</string>
+    <string name="nav_figures">Фигуры</string>
+    <string name="nav_plugins">Плагины</string>
+    <string name="nav_accounts">Аккаунты</string>
+    <string name="nav_settings">Настройки</string>
+    <string name="download_channel">Загрузки NearTok</string>
+    <string name="download_channel_desc">Скачивание видео, аудио и обложек</string>
+</resources>
