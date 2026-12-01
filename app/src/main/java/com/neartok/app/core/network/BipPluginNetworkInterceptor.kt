@@ -74,7 +74,7 @@ class BipPluginNetworkInterceptor @Inject constructor(
         val isText = contentType?.let { it.type == "application" || it.type == "text" } == true
         if (!isText || length < 0L || length > MAX_BODY) return response
 
-        val text = runCatching { response.peekBody(MAX_BODY + 1).string() }.getOrNull() ?: return response
+        val text = runCatching { response.peekBody(MAX_BODY.toLong() + 1L).string() }.getOrNull() ?: return response
         if (text.length > MAX_BODY) return response
 
         val responsePayload = buildJsonObject {

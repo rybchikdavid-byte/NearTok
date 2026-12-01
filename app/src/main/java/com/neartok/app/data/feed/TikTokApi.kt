@@ -96,7 +96,7 @@ class TikTokApi @Inject constructor(
             val body = execute(Request.Builder().url(url).get().build())
             val root = json.parseToJsonElement(body).jsonObject
             val aweme = root["aweme_detail"]?.jsonObject ?: error("Нет aweme_detail")
-            mapAweme(aweme)
+            mapAweme(aweme) ?: error("Пустой aweme_detail")
         }
     }
 

@@ -55,9 +55,9 @@ near.registerHook('settings_entry', function (payloadJson) {
 
 near.registerHook('color_scheme', function (payloadJson) {
   var palette = JSON.parse(payloadJson);
-  palette.primary = '#00C853';
-  palette.secondary = '#7B04DC';
-  palette.tertiary = '#00BFA5';
+  palette.primary = 0xFF00C853 | 0;
+  palette.secondary = 0xFF7B04DC | 0;
+  palette.tertiary = 0xFF00BFA5 | 0;
   return JSON.stringify(palette);
 });
 

@@ -723,7 +723,7 @@ fun DownloadSheet(
             Text("Скачать", style = MaterialTheme.typography.titleLarge)
             Text(
                 text = video.bestVariant?.let {
-                    "Видео ${it.quality.ifBlank { "best" }} • ${it.bitrateKbps} кбит/с без водяного знака"
+                    "Видео ${it.quality.ifBlank { "best" }} • ${it.bitrate / 1000} кбит/с без водяного знака"
                 } ?: "Доступен только поток",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

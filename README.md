@@ -201,8 +201,9 @@ near.registerHook('feed_item', function (payloadJson) {
   пунктов. При нажатии приходит `{"action":"id","video":{...}}`, можно вернуть
   `{"message":"..."}` — текст покажется поверх ленты.
 - `settings_entry` — приходит `{"action":"id"}`, ответ `{"message":"..."}`.
-- `color_scheme` — JSON палитры (`primary`, `secondary`, `tertiary`,
-  `background`, `surface`, `surfaceVariant`, `error` в `#RRGGBB` или `#AARRGGBB`).
+- `color_scheme` — JSON палитры (`name`, `primary`, `onPrimary`, `secondary`,
+  `tertiary`, `background`, `surface`, `surfaceVariant`, `error`). Цвета — целые
+  ARGB, как `Color.toArgb()` (например, `0xFF00C853 | 0`).
 - `download_url` — приходит `{"videoId","kind","url"}`, ответ `{"url":"https://..."}`.
 - `message_received`, `message_deleted` — копия сохранённого сообщения.
 
