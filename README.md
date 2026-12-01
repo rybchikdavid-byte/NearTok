@@ -4,8 +4,10 @@
 Отдельный проект, не форк TikTok и не копия MargyT: своя архитектура, движок `.bip`-плагинов,
 фигуры для ИИ, загрузки и расширенная кастомизация ленты.
 
-> Проект собран как исходники. Готового APK в архиве нет: его нужно собрать в Android Studio
-> или через `./gradlew assembleDebug` (нужны Android SDK 35 и JDK 17).
+> Готовый debug APK: [NearTok 1.0.0](https://github.com/rybchikdavid-byte/NearTok/releases/tag/v1.0.0)
+> (прямая ссылка: `NearTok-1.0.0-debug.apk`). Исходники — в `NearTok-source.zip`.
+> Собрать самому: Android Studio Ladybug+ или `./gradlew assembleDebug`
+> (Android SDK 35, JDK 17). В репозитории также включена автосборка GitHub Actions.
 
 ---
 
