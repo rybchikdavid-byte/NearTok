@@ -68,6 +68,30 @@ class SessionsViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Ручной импорт кук из заголовка `Cookie:` — запасной путь, если WebView
+     * не смог поймать sessionid. Формат: `key=value; key2=value2`.
+     */
+    fun importCookies(header: String) {
+        val cookies = SessionManager.cookiesFromHeader(header)
+        if (cookies["sessionid"].isNullOrBlank() && cookies["sessionid_ss"].isNullOrBlank()) {
+            _state.value = SessionsUiState(
+                error = "В куках нет sessionid. Скопируйте заголовок Cookie целиком из браузера.",
+            )
+            return
+        }
+        _state.value = SessionsUiState(busy = true)
+        viewModelScope.launch {
+            sessionManager.addFromCookies(cookies)
+                .onSuccess { session ->
+                    _state.value = SessionsUiState(message = "Добавлен ${session.label}")
+                }
+                .onFailure { error ->
+                    _state.value = SessionsUiState(error = error.message ?: "Не удалось добавить куки")
+                }
+        }
+    }
+
     fun clearExportedToken() {
         _state.value = _state.value.copy(exportedToken = null)
     }

@@ -60,11 +60,15 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.AspectRatioFrameLayout
@@ -93,11 +97,24 @@ fun FeedScreen(
     onOpenSettings: () -> Unit,
     onOpenFigures: () -> Unit,
     onOpenAccounts: () -> Unit,
+    onOpenWebFeed: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val config by viewModel.config.collectAsStateWithLifecycle()
     val session by viewModel.activeSession.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val view = LocalView.current
+
+    // Лента — полноэкранная, как в TikTok: прячем статус-бар и навигацию,
+    // свайп от края временно показывает их снова.
+    DisposableEffect(Unit) {
+        val window = context.findActivity()?.window
+        val controller = window?.let { WindowCompat.getInsetsController(it, view) }
+        controller?.systemBarsBehavior =
+            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        controller?.hide(WindowInsetsCompat.Type.systemBars())
+        onDispose { controller?.show(WindowInsetsCompat.Type.systemBars()) }
+    }
 
     val pagerState = rememberPagerState(pageCount = { state.items.size })
     var commentsVisible by remember { mutableStateOf(false) }
@@ -149,6 +166,15 @@ fun FeedScreen(
     }
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
+        // Настоящая веб-лента TikTok работает за кадром: она сама решает WAF
+        // и подписи, а её ответы превращаются в обычные VideoPost.
+        WebFeedHost(
+            sessionId = session?.id,
+            enabled = true,
+            onItems = viewModel::onWebFeed,
+            onState = viewModel::onWebState,
+            modifier = Modifier.fillMaxSize(),
+        )
         if (state.items.isEmpty()) {
             if (state.loading) {
                 CircularProgressIndicator(Modifier.align(Alignment.Center))
@@ -156,6 +182,8 @@ fun FeedScreen(
                 FeedEmptyState(
                     message = state.error ?: "Лента пуста",
                     onRetry = viewModel::refresh,
+                    onLogin = onOpenAccounts,
+                    onWebFeed = onOpenWebFeed,
                 )
             }
         } else {
@@ -640,7 +668,12 @@ private fun TopBarIcon(
 }
 
 @Composable
-private fun FeedEmptyState(message: String, onRetry: () -> Unit) {
+private fun FeedEmptyState(
+    message: String,
+    onRetry: () -> Unit,
+    onLogin: () -> Unit,
+    onWebFeed: () -> Unit,
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -660,16 +693,42 @@ private fun FeedEmptyState(message: String, onRetry: () -> Unit) {
             modifier = Modifier.padding(top = 8.dp),
         )
         Surface(
-            onClick = onRetry,
+            onClick = onLogin,
             shape = CircleShape,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(top = 20.dp),
         ) {
             Text(
-                text = "Повторить",
+                text = "Войти в TikTok",
                 modifier = Modifier.padding(horizontal = 22.dp, vertical = 10.dp),
                 color = MaterialTheme.colorScheme.onPrimary,
                 style = MaterialTheme.typography.labelLarge,
+            )
+        }
+        Surface(
+            onClick = onWebFeed,
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.8f),
+            modifier = Modifier.padding(top = 10.dp),
+        ) {
+            Text(
+                text = "Открыть веб-ленту",
+                modifier = Modifier.padding(horizontal = 22.dp, vertical = 10.dp),
+                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.labelLarge,
+            )
+        }
+        Surface(
+            onClick = onRetry,
+            shape = CircleShape,
+            color = Color.Transparent,
+            modifier = Modifier.padding(top = 4.dp),
+        ) {
+            Text(
+                text = "Повторить",
+                modifier = Modifier.padding(horizontal = 22.dp, vertical = 10.dp),
+                color = Color.White.copy(alpha = 0.7f),
+                style = MaterialTheme.typography.labelMedium,
             )
         }
     }

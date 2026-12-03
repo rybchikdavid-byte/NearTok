@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.neartok.app.core.model.Comment
 import com.neartok.app.core.model.DownloadKind
 import com.neartok.app.core.model.DownloadRequest
+import com.neartok.app.core.model.PluginHook
 import com.neartok.app.core.model.PluginMenuEntry
 import com.neartok.app.core.model.VideoPost
 import com.neartok.app.data.plugin.BipPluginEngine
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.Json
 import javax.inject.Inject
 
 data class FeedUiState(
@@ -43,6 +45,7 @@ class FeedViewModel @Inject constructor(
     private val sessionManager: SessionManager,
     private val playerManager: VideoPlayerManager,
     private val pluginEngine: BipPluginEngine,
+    private val json: Json,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(FeedUiState())
@@ -78,18 +81,90 @@ class FeedViewModel @Inject constructor(
         val result = runCatching { feedRepository.loadFeed(filter, region) }
         result.onSuccess { items ->
             val liked = _state.value.likedIds
+            // Нативная лента может быть пустой (нет подписи) — не стираем то,
+            // что уже принесла настоящая веб-лента.
+            val next = items.ifEmpty { _state.value.items }
             _state.value = _state.value.copy(
-                items = items.map { if (it.id in liked) it.likedCopy(true) else it },
+                items = next.map { if (it.id in liked) it.likedCopy(true) else it },
                 loading = false,
-                currentIndex = _state.value.currentIndex.coerceIn(0, (items.size - 1).coerceAtLeast(0)),
+                currentIndex = _state.value.currentIndex.coerceIn(0, (next.size - 1).coerceAtLeast(0)),
                 pluginMenu = emptyList(),
-                error = if (items.isEmpty()) "Лента пуста: проверьте фильтры" else null,
+                error = when {
+                    next.isNotEmpty() -> null
+                    sessionManager.activeSession.value == null ->
+                        "Войдите в TikTok, чтобы смотреть настоящую ленту"
+                    else -> null
+                },
             )
         }.onFailure { error ->
             _state.value = _state.value.copy(
                 loading = false,
                 error = error.message ?: "Не удалось загрузить ленту",
             )
+        }
+    }
+
+    /**
+     * Лента, которую отдал WebView TikTok. Новые пачки добавляются к уже
+     * показанным, плагины получают тот же хук feed_item, что и раньше.
+     */
+    fun onWebFeed(items: List<VideoPost>) {
+        if (items.isEmpty()) return
+        val filter = customizationStore.config.value.toFeedFilter()
+        viewModelScope.launch {
+            val known = _state.value.items.mapTo(mutableSetOf()) { it.id }
+            val fresh = items.filter { it.id !in known }.filter(filter::matches)
+            if (fresh.isEmpty()) return@launch
+
+            val hooked = fresh.map { video ->
+                val payload = json.encodeToString(VideoPost.serializer(), video)
+                val modified = runCatching {
+                    pluginEngine.dispatch(PluginHook.FEED_ITEM, payload)
+                }.getOrNull()
+                if (modified.isNullOrBlank()) video else runCatching {
+                    json.decodeFromString(VideoPost.serializer(), modified)
+                }.getOrDefault(video)
+            }
+
+            val liked = _state.value.likedIds
+            val merged = _state.value.items + hooked.map {
+                if (it.id in liked) it.likedCopy(true) else it
+            }
+            _state.value = _state.value.copy(
+                items = merged,
+                loading = false,
+                error = null,
+                currentIndex = _state.value.currentIndex.coerceIn(0, (merged.size - 1).coerceAtLeast(0)),
+            )
+            if (merged.isNotEmpty()) {
+                playerManager.preload(
+                    merged.drop(_state.value.currentIndex).map { it.id to it.streamUrl },
+                    customizationStore.config.value.preloadCount,
+                )
+            }
+        }
+    }
+
+    /** Состояние скрытого WebView с настоящей лентой TikTok. */
+    fun onWebState(state: WebFeedState, message: String?) {
+        when (state) {
+            WebFeedState.LOADING -> {
+                if (_state.value.items.isEmpty()) {
+                    _state.value = _state.value.copy(loading = true, error = null)
+                }
+            }
+            WebFeedState.READY -> {
+                _state.value = _state.value.copy(loading = false, error = null)
+            }
+            WebFeedState.ERROR -> {
+                if (_state.value.items.isEmpty()) {
+                    _state.value = _state.value.copy(
+                        loading = false,
+                        error = message ?: "TikTok не отдал ленту. Откройте веб-ленту или войдите заново",
+                    )
+                }
+            }
+            WebFeedState.IDLE -> Unit
         }
     }
 

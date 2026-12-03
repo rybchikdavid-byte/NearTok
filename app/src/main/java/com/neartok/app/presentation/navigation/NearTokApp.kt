@@ -47,6 +47,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.neartok.app.presentation.feed.FeedScreen
 import com.neartok.app.presentation.feed.FeedViewModel
+import com.neartok.app.presentation.feed.WebFeedScreen
 import com.neartok.app.presentation.figures.AiFiguresScreen
 import com.neartok.app.presentation.messages.MessagesScreen
 import com.neartok.app.presentation.plugins.PluginsScreen
@@ -115,10 +116,14 @@ fun NearTokApp(rootViewModel: RootViewModel = hiltViewModel()) {
                         onOpenSettings = { navigateTab(navController, "settings") },
                         onOpenFigures = { navigateTab(navController, "figures") },
                         onOpenAccounts = { navigateTab(navController, "accounts") },
+                        onOpenWebFeed = { navController.navigate("webfeed") },
                     )
                 }
                 composable("figures") { AiFiguresScreen() }
                 composable("plugins") { PluginsScreen() }
+                composable("webfeed") {
+                    WebFeedScreen(onClose = { navController.popBackStack() })
+                }
                 composable("accounts") {
                     SessionsScreen(onLogin = { navController.navigate("login") })
                 }

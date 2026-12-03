@@ -10,3 +10,6 @@
 
 # build outputs
 *.apk
+
+# local gh token and scratch
+.tmp-gh/

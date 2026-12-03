@@ -82,6 +82,7 @@ fun SessionsScreen(
     var exportFor by remember { mutableStateOf<TikTokSession?>(null) }
     var deleteFor by remember { mutableStateOf<TikTokSession?>(null) }
     var importVisible by remember { mutableStateOf(false) }
+    var cookieImportVisible by remember { mutableStateOf(false) }
 
     LaunchedEffect(state.message, state.error) {
         val text = state.message ?: state.error ?: return@LaunchedEffect
@@ -168,6 +169,17 @@ fun SessionsScreen(
             }
 
             item {
+                OutlinedButton(
+                    onClick = { cookieImportVisible = true },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Icon(Icons.Outlined.Public, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Вставить куки из браузера")
+                }
+            }
+
+            item {
                 GlassSurface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(22.dp),
@@ -214,6 +226,17 @@ fun SessionsScreen(
                 importVisible = false
             },
             onDismiss = { importVisible = false },
+        )
+    }
+
+    if (cookieImportVisible) {
+        CookieImportDialog(
+            busy = state.busy,
+            onImport = { header ->
+                viewModel.importCookies(header)
+                cookieImportVisible = false
+            },
+            onDismiss = { cookieImportVisible = false },
         )
     }
 
@@ -431,6 +454,47 @@ private fun ExportDialog(
             if (exportedToken == null) {
                 TextButton(onClick = onDismiss) { Text("Отмена") }
             }
+        },
+    )
+}
+
+@Composable
+private fun CookieImportDialog(
+    busy: Boolean,
+    onImport: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var header by remember { mutableStateOf("") }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Куки из браузера") },
+        text = {
+            Column {
+                Text(
+                    text = "Войдите на tiktok.com в любом браузере, откройте инструменты разработчика → " +
+                        "Application → Cookies → tiktok.com и скопируйте значение заголовка Cookie целиком. " +
+                        "Главное — чтобы в нём был sessionid.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                OutlinedTextField(
+                    value = header,
+                    onValueChange = { header = it },
+                    label = { Text("sessionid=…; tt_chain_token=…; …") },
+                    minLines = 3,
+                    maxLines = 6,
+                    modifier = Modifier.padding(top = 10.dp),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { onImport(header.trim()) },
+                enabled = !busy && header.contains("sessionid"),
+            ) { Text(if (busy) "Сохранение…" else "Добавить") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Отмена") }
         },
     )
 }
